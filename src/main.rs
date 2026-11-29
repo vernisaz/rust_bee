@@ -331,8 +331,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
             CmdOption::SearchUp(file) => {
                 log.log(&format!("Search: {:?}", file));
-                //println!("Search: {:?}", file);
-                path = find_script(Path::new("."), file);
+                if let Some(file) = file && let file = Path::new(file) && file.is_dir() {
+                    path = find_script(file,&None);
+                } else {
+                path = find_script(Path::new("."), file);}
                 if let Some(ref found_path) = path {
                     let cwd = Path::new(&found_path)
                         .parent()

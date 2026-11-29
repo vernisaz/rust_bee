@@ -10,8 +10,8 @@ crate_dir=..${~/~}crates
 doc_dir=..${~/~}docs
 comp opts=[--extern,simzip]
 use_http_get=true
-version=1.19.04
-build=223
+version=1.19.05
+build=224
 
 include(env.7b);
 
