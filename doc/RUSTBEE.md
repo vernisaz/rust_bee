@@ -225,7 +225,8 @@ returns an array of files which have a later date. Note, that for such languages
 to recompile all files using the constants. The function can't discover such dependencies, and better to do a clean build 
 - **neq**,  compares two parameters and returns true if they are not equal, only one parameter compares with *None*
 - **not** , invert boolean value of the expression of the parameter 
-- **now**, shows the current time and date in ISO 8601, or in a format specified by a parameter, the following letters are allowed in the format: W, MMM-DD-YY hh:mm:ss Z
+- **now**, shows the current time and date in ISO 8601, or in a format specified by a parameter, the following letters are allowed in the format: W, MMM-DD-YY hh:mm:ss Z,
+use H for hours in 12 hours format and P for AM/PM indicator
 - **number**, converts an argument to a number and returns it as the result  
 - **or**, considers parameters as boolean values and returns true of first true parameter,
 otherwise returns false
