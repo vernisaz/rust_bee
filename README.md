@@ -30,7 +30,7 @@ Their repositories need to be checked out before building the **RustBee**.
 and
 - [Common shared modules](https://github.com/vernisaz/simincmod) (the repository should be just checked out on Windows)
 
-if HTTP get is enabled, then the following crates need to be built prior:
+if the HTTP GET is enabled, then the following crates need to be built prior:
 - [unicase](https://github.com/seanmonstar/unicase)
 - [http_req](https://github.com/jayjamesjay/http_req)
 
@@ -62,9 +62,7 @@ crate main=lib
 crate_src=src
 dep_crates=[]
 comp opts=[]
-test file=test
 common =..${~/~}..${~/~}simscript${~/~}comm-crate.7b:file
-common_test =..${~/~}..${~/~}simscript${~/~}comm-test.7b:file
 crate_dir=..${~/~}..${~/~}crates
 
 include(common);
@@ -77,7 +75,7 @@ details are provided in the [SimZip](https://github.com/vernisaz/simple_rust_zip
 Since the product supports a colorized output, it obeys rules used by [SimColor](https://github.com/vernisaz/simcolor).
 
 ## Version
-The current version is **1.19.04** (SI edition).
+The current version is **1.19.05** (SI edition).
 
 ## Scripting examples
 
