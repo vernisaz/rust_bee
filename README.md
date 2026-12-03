@@ -36,13 +36,13 @@ if the HTTP GET is enabled, then the following crates need to be built prior:
 
 If RustBee used for building them, then the build scripts are:
 ```
-# from https://github.com/jayjamesjay/http_req
+# from https://github.com/jayjamesjay/http_req# from https://github.com/jayjamesjay/http_req
 # the repository location - workspace/side/http_req
 crate  =http_req
 crate main=lib
 crate_src=src
-dep_crates=[]
-comp opts=[--extern,unicase]
+dep_crates=[--extern,unicase]
+comp opts=[-C,opt-level=3]
 test file=examples/get
 #all paths are relative assuming that the crate resides in workspace/side/http_req
 common =..${~/~}..${~/~}simscript${~/~}comm-crate.7b:file
@@ -61,7 +61,7 @@ crate  =unicase
 crate main=lib
 crate_src=src
 dep_crates=[]
-comp opts=[]
+comp opts=[-C,opt-level=3]
 common =..${~/~}..${~/~}simscript${~/~}comm-crate.7b:file
 crate_dir=..${~/~}..${~/~}crates
 
