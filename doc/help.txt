@@ -15,7 +15,7 @@ Options are:
   -r                     execute all targets accordingly dependencies anyway
   -c                     execute the last or the specified target regardless of
                          dependencies 
-  -D<property>=<value>   use a value for a given property name
+  -D<property>=<value>   use a value for the given property name
   -propertyfile <name>   load all properties from file with -D
                          properties taking precedence
   --find [<file>]        Search for a script file towards the root of 

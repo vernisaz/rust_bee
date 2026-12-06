@@ -183,4 +183,8 @@ pub fn version() -> (&'static str, u32, &'static str) {
 }")  # 
 }
 
+target extra dep {
+	dependency {anynewer(doc${~/~}*.txt,${executable})}
+	
+}
 include(common);
