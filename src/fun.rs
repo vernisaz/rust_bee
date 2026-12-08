@@ -1697,7 +1697,7 @@ impl GenBlockTup {
             }
             #[cfg(unix)]
             "writex" if cfg!(unix) => {
-                let mut fname = *self.parameter(log, 0, fun_block, res_prev);
+                let mut fname = self.parameter(log, 0, fun_block, res_prev)?;
                 if !has_root(&fname)
                     && let Some(cwd) = fun_block.search_up(CWD)
                 {
