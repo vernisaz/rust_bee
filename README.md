@@ -75,7 +75,7 @@ details are provided in the [SimZip](https://github.com/vernisaz/simple_rust_zip
 Since the product supports a colorized output, it obeys rules used by [SimColor](https://github.com/vernisaz/simcolor).
 
 ## Version
-The current version is **1.19.05** (SI edition).
+The current version is **1.20.00** (SI edition).
 
 ## Scripting examples
 
