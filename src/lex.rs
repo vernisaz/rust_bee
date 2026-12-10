@@ -97,13 +97,16 @@ enum LexState {
 }
 
 #[allow(dead_code)]
-#[derive(PartialEq, Debug, Copy, Clone)]
+#[derive(PartialEq, Debug, Copy, Clone, Default)]
 enum TemplateState {
+    #[default]
     InVal,
     VarStart, // $
     LeftBrack,
     RightBrack,
     InVar,
+    EscVar,
+    EscEsc,
 }
 
 #[derive(PartialEq, Debug, Copy, Clone)]
@@ -2193,6 +2196,10 @@ fn process_lex_header(
     ))
 }
 
+/// Extends variables by their values when they are available
+///
+///
+/// Ideally it is implemented in simweb as template::interpolate
 pub fn process_template_value(
     log: &Log,
     value: &str,
@@ -2203,117 +2210,175 @@ pub fn process_template_value(
     let mut buf = Vec::with_capacity(4096);
     let mut buf_var = Vec::with_capacity(256); // buf for var name
     let chars = value.chars();
-    let mut state = TemplateState::InVal;
+    let mut state = Default::default();
     let mut was_replacement = false;
     for c in chars {
         match c {
             '$' => match state {
                 TemplateState::InVal => state = TemplateState::VarStart,
-                TemplateState::VarStart => {
-                    buf.push(c);
-                }
+                TemplateState::VarStart => buf.push(c),
                 TemplateState::InVar => buf_var.push(c),
-                _ => todo!(),
+                TemplateState::EscVar => {
+                    buf_var.push('\\');
+                    buf_var.push(c);
+                    state = TemplateState::InVar
+                }
+                TemplateState::EscEsc => state = TemplateState::VarStart,
+                _ => (),
             },
             '{' => match state {
                 TemplateState::VarStart => state = TemplateState::InVar,
-                TemplateState::InVal => {
-                    buf.push(c);
-                }
+                TemplateState::InVal => buf.push(c),
                 TemplateState::InVar => buf_var.push(c),
-                _ => todo!(),
+                TemplateState::EscEsc => {
+                    buf.push('\\');
+                    buf.push(c);
+                    state = TemplateState::InVal
+                }
+                TemplateState::EscVar => {
+                    buf_var.push('\\');
+                    buf_var.push(c);
+                    state = TemplateState::InVar
+                }
+                _ => (),
             },
-            '}' => {
-                match state {
-                    TemplateState::VarStart => {
-                        state = TemplateState::InVal;
-                        buf.push('$');
-                        buf.push(c);
-                    }
-                    TemplateState::InVal => {
-                        buf.push(c);
-                    }
-                    TemplateState::InVar => {
-                        state = TemplateState::InVal;
-                        let var: String = buf_var.clone().into_iter().collect();
-                        // println!("looking {:?}", buf_var);
-                        // check name for ~~ and then use global thread local
-                        let res = if var == PREV_VAL {
-                            res_prev
-                        } else {
-                            &vars.search_up(&var)
-                        };
-                        match res {
-                            Some(var) => {
-                                // println!("found {:?}", var);
-                                // TODO avoid replacement in an infinitive loop
-                                match var.val_type {
-                                    VarType::Environment => {
-                                        //  println!("looking for {} in env", var.value);
-                                        match env::var(&var.value) {
-                                            Ok(val) => {
-                                                for vc in val.chars() {
-                                                    buf.push(vc);
-                                                }
-                                            }
-                                            Err(_e) => {
-                                                for vc in var.value.chars() {
-                                                    buf.push(vc);
-                                                }
-                                            }
-                                        };
-                                    }
-                                    VarType::Array => {
-                                        let chars = vec_to_str(&var.values);
-                                        for vc in chars.chars() {
-                                            buf.push(vc);
-                                        }
-                                    }
-                                    VarType::Property => {
-                                        if let Some(val) = get_property(&var.value) {
+            '}' => match state {
+                TemplateState::VarStart => {
+                    state = TemplateState::InVal;
+                    buf.push('$');
+                    buf.push(c)
+                }
+                TemplateState::InVal => buf.push(c),
+                TemplateState::InVar => {
+                    state = TemplateState::InVal;
+                    let var: String = buf_var.clone().into_iter().collect();
+                    // println!("looking {:?}", buf_var);
+                    // check name for ~~ and then use global thread local
+                    let res = if var == PREV_VAL {
+                        res_prev
+                    } else {
+                        &vars.search_up(&var)
+                    };
+                    match res {
+                        Some(var) => {
+                            // println!("found {:?}", var);
+                            // TODO avoid replacement in an infinitive loop
+                            match var.val_type {
+                                VarType::Environment => {
+                                    //  println!("looking for {} in env", var.value);
+                                    match env::var(&var.value) {
+                                        Ok(val) => {
                                             for vc in val.chars() {
                                                 buf.push(vc);
                                             }
-                                        } else {
+                                        }
+                                        Err(_e) => {
                                             for vc in var.value.chars() {
                                                 buf.push(vc);
                                             }
                                         }
+                                    };
+                                }
+                                VarType::Array => {
+                                    let chars = vec_to_str(&var.values);
+                                    for vc in chars.chars() {
+                                        buf.push(vc);
                                     }
-                                    _ => {
+                                }
+                                VarType::Property => {
+                                    if let Some(val) = get_property(&var.value) {
+                                        for vc in val.chars() {
+                                            buf.push(vc);
+                                        }
+                                    } else {
                                         for vc in var.value.chars() {
                                             buf.push(vc);
                                         }
                                     }
                                 }
-                                was_replacement = true;
+                                _ => {
+                                    for vc in var.value.chars() {
+                                        buf.push(vc);
+                                    }
+                                }
                             }
-                            None => {
-                                // println!("restoring {:?}", buf_var);
-                                buf.push('$');
-                                buf.push('{');
-                                buf.append(&mut buf_var);
-                                buf.push('}');
-                            }
+                            was_replacement = true;
                         }
-                        buf_var.clear();
+                        None => {
+                            // println!("restoring {:?}", buf_var);
+                            buf.push('$');
+                            buf.push('{');
+                            buf.append(&mut buf_var);
+                            buf.push('}');
+                        }
                     }
-                    _ => todo!(),
+                    buf_var.clear();
                 }
-            }
-            _ => match state {
-                TemplateState::InVal => {
+                TemplateState::EscEsc => {
+                    buf.push('\\');
                     buf.push(c);
+                    state = TemplateState::InVal
                 }
+                TemplateState::EscVar => {
+                    buf_var.push(c);
+                    state = TemplateState::InVar
+                }
+                _ => (),
+            },
+            '\\' => match state {
+                TemplateState::InVal => state = TemplateState::EscEsc,
+                TemplateState::VarStart => {
+                    buf.push('$');
+                    buf.push('\\'); //
+                    state = TemplateState::InVal
+                }
+                TemplateState::InVar => state = TemplateState::EscVar,
+                TemplateState::EscVar => {
+                    buf_var.push(c);
+                    buf_var.push(c);
+                    state = TemplateState::InVar
+                }
+                TemplateState::EscEsc => {
+                    buf.push(c);
+                    buf.push(c);
+                    state = TemplateState::InVal
+                }
+                _ => (),
+            },
+            _ => match state {
+                TemplateState::InVal => buf.push(c),
                 TemplateState::InVar => buf_var.push(c),
                 TemplateState::VarStart => {
                     buf.push('$');
                     buf.push(c);
-                    state = TemplateState::InVal;
+                    state = TemplateState::InVal
                 }
-                _ => todo!(),
+                TemplateState::EscEsc => {
+                    buf.push('\\');
+                    buf.push(c);
+                    state = TemplateState::InVal
+                }
+                TemplateState::EscVar => {
+                    buf_var.push('\\');
+                    buf_var.push(c);
+                    state = TemplateState::InVar
+                }
+                _ => (),
             },
         }
+    }
+    match state {
+        TemplateState::InVal => (),
+        TemplateState::VarStart => buf.push('$'),
+        TemplateState::InVar => {
+            buf.push('$');
+            buf.push('{');
+            buf.extend(&buf_var);
+        }
+        TemplateState::EscVar | TemplateState::EscEsc => {
+            buf.push('\\');
+        }
+        _ => (),
     }
     // temporay hack (no loop detection )
     let expanded_val: String = buf.into_iter().collect();
@@ -2321,7 +2386,45 @@ pub fn process_template_value(
         log.debug(&format! {"expanding {}", expanded_val});
         process_template_value(log, &expanded_val, vars, res_prev)
     } else {
-        Box::new(expanded_val)
+        Box::new(clean_esc(expanded_val))
+    }
+}
+
+fn clean_esc(value: String) -> String {
+    let chars = value.chars();
+    let mut state = Default::default();
+    let mut was_replacement = false;
+    let mut buf = Vec::with_capacity(4096);
+    for c in chars {
+        match c {
+            '$' => match state {
+                TemplateState::InVal => state = TemplateState::VarStart,
+                TemplateState::VarStart => {
+                    buf.push(c);
+                    buf.push(c);
+                    state = TemplateState::InVal
+                }
+                _ => buf.push(c),
+            },
+            '\\' => match state {
+                TemplateState::VarStart => {
+                    buf.push('$');
+                    was_replacement = true;
+                    state = TemplateState::InVal
+                }
+                _ => buf.push(c),
+            },
+            _ => buf.push(c),
+        }
+    }
+    if state == TemplateState::VarStart {
+        buf.push('$');
+        was_replacement = true;
+    }
+    if was_replacement {
+        buf.into_iter().collect()
+    } else {
+        value
     }
 }
 
