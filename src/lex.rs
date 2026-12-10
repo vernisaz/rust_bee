@@ -2414,7 +2414,14 @@ fn clean_esc(value: String) -> String {
                 }
                 _ => buf.push(c),
             },
-            _ => buf.push(c),
+            _ => match state {
+                TemplateState::VarStart => {
+                    buf.push('$');
+                    buf.push(c);
+                    state = TemplateState::InVal
+                }
+                _ => buf.push(c),
+            },
         }
     }
     if state == TemplateState::VarStart {
