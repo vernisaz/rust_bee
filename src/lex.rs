@@ -1081,19 +1081,19 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buf_fill += 1;
                         state = LexState::InQtValue
                     }
-                    LexState::EscapeValue => {
+                    LexState::EscapeValue | LexState::EscapeBreakValue => {
                         buffer[buf_fill] = '\\';
                         buf_fill += 1;
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                         state = LexState::InValue
                     }
-                    LexState::EscapeBreakValue => {
+                    LexState::EscapeParam  => {
                         buffer[buf_fill] = '\\';
                         buf_fill += 1;
                         buffer[buf_fill] = c;
                         buf_fill += 1;
-                        state = LexState::InValue;
+                        state = LexState::InParam;
                     }
                     LexState::InBreak => {
                         buffer[buf_fill] = c;
@@ -2349,7 +2349,6 @@ pub fn process_template_value(
                 }
                 TemplateState::InVar => state = TemplateState::EscVar,
                 TemplateState::EscVar => {
-                    buf_var.push(c);
                     buf_var.push(c);
                     state = TemplateState::InVar
                 }
