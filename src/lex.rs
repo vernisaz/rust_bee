@@ -106,7 +106,6 @@ enum TemplateState {
     RightBrack,
     InVar,
     EscVar,
-    EscEsc,
 }
 
 #[derive(PartialEq, Debug, Copy, Clone)]
@@ -472,6 +471,8 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buf_fill += 1;
                     }
                     LexState::EscapeParam => {
+                        buffer[buf_fill] = '\\';
+                        buf_fill += 1;
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                         state = LexState::InParam
@@ -566,15 +567,9 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buf_fill += 1;
                     state = LexState::InQtValue;
                 }
-                LexState::EscapeParam => {
+                LexState::EscapeParam | LexState::EscapeQtParam => {
                     buffer[buf_fill] = c;
                     buf_fill += 1;
-                    state = LexState::InParam;
-                }
-                LexState::EscapeQtParam => {
-                    buffer[buf_fill] = c;
-                    buf_fill += 1;
-                    state = LexState::InQtParam;
                 }
                 LexState::InValue | LexState::BlankInValue | LexState::StartValue => {
                     state = LexState::EscapeBreakValue;
@@ -1044,6 +1039,13 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buf_fill += 1;
                     state = LexState::InArrayVal
                 }
+                LexState::EscapeQtParam => {
+                    buffer[buf_fill] = '\\';
+                    buf_fill += 1;
+                    buffer[buf_fill] = c;
+                    buf_fill += 1;
+                    state = LexState::InQtParam;
+                }
                 _ => todo!(
                     "state: {:?} in processing {c} at {}:{}:{}",
                     state,
@@ -1344,6 +1346,20 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buffer[buf_fill] = c;
                     buf_fill += 1;
                     state = LexState::InArrayVal
+                }
+                LexState::EscapeParam => {
+                    buffer[buf_fill] = '\\';
+                    buf_fill += 1;
+                    buffer[buf_fill] = c;
+                    buf_fill += 1;
+                    state = LexState::InParam;
+                }
+                LexState::EscapeQtParam => {
+                    buffer[buf_fill] = '\\';
+                    buf_fill += 1;
+                    buffer[buf_fill] = c;
+                    buf_fill += 1;
+                    state = LexState::InQtParam;
                 }
                 _ => todo!(
                     "state: {:?} in processing {c} at {}:{}:{}",
@@ -1723,6 +1739,13 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buf_fill += 1;
                         state = LexState::InArrayVal
                     }
+                    LexState::EscapeQtParam => {
+                    buffer[buf_fill] = '\\';
+                    buf_fill += 1;
+                    buffer[buf_fill] = c;
+                    buf_fill += 1;
+                    state = LexState::InQtParam;
+                }
                     _ => todo!(
                         "state: {:?} in processing {c} at {}:{}:{}",
                         state,
@@ -2223,18 +2246,12 @@ pub fn process_template_value(
                     buf_var.push(c);
                     state = TemplateState::InVar
                 }
-                TemplateState::EscEsc => state = TemplateState::VarStart,
                 _ => (),
             },
             '{' => match state {
                 TemplateState::VarStart => state = TemplateState::InVar,
                 TemplateState::InVal => buf.push(c),
                 TemplateState::InVar => buf_var.push(c),
-                TemplateState::EscEsc => {
-                    buf.push('\\');
-                    buf.push(c);
-                    state = TemplateState::InVal
-                }
                 TemplateState::EscVar => {
                     buf_var.push('\\');
                     buf_var.push(c);
@@ -2314,11 +2331,6 @@ pub fn process_template_value(
                     }
                     buf_var.clear();
                 }
-                TemplateState::EscEsc => {
-                    buf.push('\\');
-                    buf.push(c);
-                    state = TemplateState::InVal
-                }
                 TemplateState::EscVar => {
                     buf_var.push(c);
                     state = TemplateState::InVar
@@ -2326,10 +2338,10 @@ pub fn process_template_value(
                 _ => (),
             },
             '\\' => match state {
-                TemplateState::InVal => state = TemplateState::EscEsc,
+                TemplateState::InVal => buf.push(c),
                 TemplateState::VarStart => {
                     buf.push('$');
-                    buf.push('\\'); //
+                    buf.push(c); //
                     state = TemplateState::InVal
                 }
                 TemplateState::InVar => state = TemplateState::EscVar,
@@ -2338,11 +2350,6 @@ pub fn process_template_value(
                     buf_var.push(c);
                     state = TemplateState::InVar
                 }
-                TemplateState::EscEsc => {
-                    buf.push(c);
-                    buf.push(c);
-                    state = TemplateState::InVal
-                }
                 _ => (),
             },
             _ => match state {
@@ -2350,11 +2357,6 @@ pub fn process_template_value(
                 TemplateState::InVar => buf_var.push(c),
                 TemplateState::VarStart => {
                     buf.push('$');
-                    buf.push(c);
-                    state = TemplateState::InVal
-                }
-                TemplateState::EscEsc => {
-                    buf.push('\\');
                     buf.push(c);
                     state = TemplateState::InVal
                 }
@@ -2375,7 +2377,7 @@ pub fn process_template_value(
             buf.push('{');
             buf.extend(&buf_var);
         }
-        TemplateState::EscVar | TemplateState::EscEsc => {
+        TemplateState::EscVar => {
             buf.push('\\');
         }
         _ => (),
