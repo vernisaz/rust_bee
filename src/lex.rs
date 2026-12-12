@@ -12,7 +12,7 @@ use std::{
     fs::File,
     io::{self, Read},
     path::{Path, PathBuf},
-    rc::Rc,
+    rc::Rc, cmp,
 };
 
 const BUF_SIZE: usize = 256;
@@ -2398,7 +2398,7 @@ fn clean_esc(value: String) -> String {
     let chars = value.chars();
     let mut state = Default::default();
     let mut was_replacement = false;
-    let mut buf = Vec::with_capacity(4096);
+    let mut buf = Vec::with_capacity(cmp::max(4096,value.len()));
     for c in chars {
         match c {
             '$' => match state {
