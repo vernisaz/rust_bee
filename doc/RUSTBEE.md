@@ -116,7 +116,7 @@ Currently `if`, `while`, `case`, `when`, and `for`  operators are supported. Mor
       # loop actions
     }
 ```
-Using a separater in the construction is similar to `split` function with 3rd parameter true.
+Using a separator in the construction is similar to `split` function with 3rd parameter true.
 ### case
 ```
     case var {
