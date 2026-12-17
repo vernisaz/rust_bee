@@ -561,9 +561,15 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buffer[buf_fill] = c;
                     buf_fill += 1;
                 }
-                LexState::EscapeParam | LexState::EscapeQtParam => {
+                 LexState::EscapeQtParam => {
                     buffer[buf_fill] = c;
                     buf_fill += 1;
+                    state = LexState::InQtParam
+                }
+                LexState::EscapeParam => {
+                    buffer[buf_fill] = c;
+                    buf_fill += 1;
+                    state = LexState::InParam;
                 }
                 LexState::InValue | LexState::BlankInValue | LexState::StartValue => {
                     state = LexState::EscapeBreakValue;
@@ -617,7 +623,7 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                             reader.line,
                         );
                     }
-                    LexState::InQtValue | LexState::InQtParam | LexState::InQtLex => {
+                    LexState::InQtValue | LexState::InQtParam | LexState::InQtLex  => {
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                     }
@@ -657,6 +663,11 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                         state = LexState::InArrayVal
+                    }
+                      LexState::InParamBlank => {
+                        buffer[buf_fill] = c;
+                        buf_fill += 1;
+                        state = LexState::InParam
                     }
                     _ => todo!(
                         "state: {:?} in processing {c} at {}:{}:{}",
