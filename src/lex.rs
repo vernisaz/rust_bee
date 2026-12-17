@@ -6,13 +6,14 @@ use crate::log::Log;
 use crate::util::vec_to_str;
 use std::{
     cell::RefCell,
+    cmp,
     collections::HashMap,
     env,
     error::Error,
     fs::File,
     io::{self, Read},
     path::{Path, PathBuf},
-    rc::Rc, cmp,
+    rc::Rc,
 };
 
 const BUF_SIZE: usize = 256;
@@ -561,7 +562,7 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buffer[buf_fill] = c;
                     buf_fill += 1;
                 }
-                 LexState::EscapeQtParam => {
+                LexState::EscapeQtParam => {
                     buffer[buf_fill] = c;
                     buf_fill += 1;
                     state = LexState::InQtParam
@@ -623,7 +624,7 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                             reader.line,
                         );
                     }
-                    LexState::InQtValue | LexState::InQtParam | LexState::InQtLex  => {
+                    LexState::InQtValue | LexState::InQtParam | LexState::InQtLex => {
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                     }
@@ -664,7 +665,7 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buf_fill += 1;
                         state = LexState::InArrayVal
                     }
-                      LexState::InParamBlank => {
+                    LexState::InParamBlank => {
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                         state = LexState::InParam
@@ -947,6 +948,13 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                     }
+                    LexState::Escape => {
+                        buffer[buf_fill] = '\\';
+                        buf_fill += 1;
+                        buffer[buf_fill] = c;
+                        buf_fill += 1;
+                        state = LexState::InLex
+                    }
                     _ => todo!(
                         "state: {:?} in processing {c} at {}:{}:{}",
                         state,
@@ -1099,7 +1107,7 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buf_fill += 1;
                         state = LexState::InValue
                     }
-                    LexState::EscapeParam  => {
+                    LexState::EscapeParam => {
                         buffer[buf_fill] = '\\';
                         buf_fill += 1;
                         buffer[buf_fill] = c;
@@ -1117,6 +1125,11 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                         state = LexState::InArrayVal
+                    }
+                    LexState::Escape => {
+                        buffer[buf_fill] = c;
+                        buf_fill += 1;
+                        state = LexState::InLex
                     }
                     _ => todo!(
                         "state: {:?} in processing {c} at {}:{}:{}",
@@ -1361,14 +1374,14 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buf_fill += 1;
                     state = LexState::InQtParam;
                 }
-                LexState::EscapeBreakValue  => {
-                     buffer[buf_fill] = '\\';
+                LexState::EscapeBreakValue => {
+                    buffer[buf_fill] = '\\';
                     buf_fill += 1;
                     buffer[buf_fill] = c;
                     buf_fill += 1;
                     state = LexState::InValue;
                 }
-                LexState::BlankInValue  => {
+                LexState::BlankInValue => {
                     buffer[buf_fill] = c;
                     buf_fill += 1;
                     state = LexState::InValue;
@@ -1754,12 +1767,12 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         state = LexState::InArrayVal
                     }
                     LexState::EscapeQtParam => {
-                    buffer[buf_fill] = '\\';
-                    buf_fill += 1;
-                    buffer[buf_fill] = c;
-                    buf_fill += 1;
-                    state = LexState::InQtParam;
-                }
+                        buffer[buf_fill] = '\\';
+                        buf_fill += 1;
+                        buffer[buf_fill] = c;
+                        buf_fill += 1;
+                        state = LexState::InQtParam;
+                    }
                     _ => todo!(
                         "state: {:?} in processing {c} at {}:{}:{}",
                         state,
@@ -2409,7 +2422,7 @@ fn clean_esc(value: String) -> String {
     let chars = value.chars();
     let mut state = Default::default();
     let mut was_replacement = false;
-    let mut buf = Vec::with_capacity(cmp::max(4096,value.len()));
+    let mut buf = Vec::with_capacity(cmp::max(4096, value.len()));
     for c in chars {
         match c {
             '$' => match state {
