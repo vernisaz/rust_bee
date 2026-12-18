@@ -565,7 +565,6 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                 LexState::EscapeQtParam => {
                     buffer[buf_fill] = c;
                     buf_fill += 1;
-                    state = LexState::InQtParam
                 }
                 LexState::EscapeParam => {
                     buffer[buf_fill] = c;
