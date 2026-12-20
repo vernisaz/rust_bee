@@ -2671,6 +2671,8 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
                         log.error(&format!{"The array isn't well defined: {} at  {}:{}:{}", value, file.to_string_lossy(), all_chars.line, all_chars.line_offset});
                         VarVal::from_string(&value)
                     }
+                } else if value.starts_with(r"\[") || value.starts_with(r"\\"){
+                    VarVal::from_string(&value[1..])
                 } else {
                     VarVal::from_string(&value)
                 };
