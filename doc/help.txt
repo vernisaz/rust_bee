@@ -5,7 +5,7 @@ Options are:
   --quiet, -q            be extra quiet
   --verbose, -v          be extra verbose
   --diagnostic, -d       print a debug information
-  --logfile <file>       use given file for log
+  --logfile <file>       use the given file for log
   -l        <file>       ''
   --buildfile <file>     use the given script file
   --file <file>, -f file>''
