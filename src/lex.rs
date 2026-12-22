@@ -78,6 +78,7 @@ enum LexState {
     StartValue, // potentially replace with - InValue && buf_fill == 0
     InValue,
     RangeEnd,
+    RangeVal,
     InParam,
     InParamBlank,
     InQtParam,
@@ -954,6 +955,17 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buf_fill += 1;
                         state = LexState::InLex
                     }
+                    LexState::RangeVal => {
+                        state = LexState::RangeEnd;
+                        let size_str: String = buffer[0..buf_fill].iter().collect();
+                        // no var resolve for now
+                        if let Ok(size_val) = size_str.parse::<usize>() {
+                            return (Lexem::Range(0, size_val), state, reader.line);
+                        } else {
+                            log.error(&format!{"A range allows only literal values, but specified {size_str}, an array size is ignored at  {}:{}:{}", reader.file_path, reader.line, reader.line_offset});
+                            return (Lexem::Range(0, 0), state, reader.line);
+                        }
+                    }
                     _ => todo!(
                         "state: {:?} in processing {c} at {}:{}:{}",
                         state,
@@ -1392,6 +1404,9 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buf_fill += 1;
                     state = LexState::InValue;
                 }
+                LexState::RangeEnd => {
+                    state = LexState::StartValue;
+                }
                 _ => todo!(
                     "state: {:?} in processing {c} at {}:{}:{}",
                     state,
@@ -1671,12 +1686,20 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                     buf_fill += 1;
                     state = LexState::InParam
                 }
+                LexState::RangeStart => {
+                    state = LexState::RangeVal;
+                    buffer[buf_fill] = dig;
+                    buf_fill += 1;
+                }
                 _ => todo!(
-                    "state: {:?} in processing {c} at {}:{}:{}",
+                    "state: {:?} in processing {c} at {}:{}:{}/{}:{}:{}",
                     state,
                     reader.file_path,
                     reader.line,
-                    reader.line_offset
+                    reader.line_offset,
+                    file!(),
+                    line!(),
+                    column!()
                 ),
             },
             ',' => {
@@ -2647,6 +2670,7 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
     // current block
     let mut scoped_block = block;
     let mut current_name = "".to_string();
+    let mut current_dim = None;
     while state != LexState::End {
         // consider returning a partial lexem for example, interrupted by a comment
         let (lex, mut state2, line) = read_lex(log, &mut all_chars, state);
@@ -2660,6 +2684,7 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
             }
             Lexem::Variable(name) => {
                 current_name = name.to_string();
+                current_dim = None;
             }
             Lexem::Value(value) => {
                 // consider it can be an array in form [v1,v2,...vn]
@@ -2671,8 +2696,10 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
                         log.error(&format!{"The array isn't well defined: {} at  {}:{}:{}", value, file.to_string_lossy(), all_chars.line, all_chars.line_offset});
                         VarVal::from_string(&value)
                     }
-                } else if value.starts_with(r"\[") || value.starts_with(r"\\"){
+                } else if value.starts_with(r"\[") || value.starts_with(r"\\") {
                     VarVal::from_string(&value[1..])
+                } else if let Some(dim) = current_dim {
+                    VarVal::from_iter(std::iter::repeat_n(value.as_str(), dim))
                 } else {
                     VarVal::from_string(&value)
                 };
@@ -3069,7 +3096,11 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
                     value, all_chars.line, all_chars.line_offset
                 ));
             }
-            _ => todo!("unprocessed lexem {:?}", lex),
+            Lexem::Range(_start, end) => {
+                if !current_name.is_empty() {
+                    current_dim = Some(end)
+                }
+            } //_ => todo!("unprocessed lexem {:?}", lex),
         }
         state = state2;
     }

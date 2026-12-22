@@ -4,3 +4,4 @@ src/ver.rs
 *.exe
 clippy-*
 test*
+t*.7b

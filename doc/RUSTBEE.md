@@ -12,9 +12,16 @@ advantages over 7Bee as:
 RB build script defines at least one build target. Several build
 targets can be dependent.
 
-A script variable can be defined in the form:
+A script variable can be defined in one of the forms:
 
     name=value[:type]
+or
+    name[size]=value
+    
+or
+    name=[elem,elem2,..]
+    
+two last forms are used for creatioin arrays.
 
 Name and value can be anything, but if a name includes spaces or symbols like `=, ;, ,{,(` then the
 name has to be quoted. If a name should include a quote, then use \ for escaping it.
