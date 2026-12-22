@@ -409,7 +409,7 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
             ' ' | '\t' => {
                 match state {
                     LexState::Begin | LexState::BlockStart => (),
-                    LexState::QuotedStart => {
+                    LexState::QuotedStart | LexState::InQtLex => {
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                         state = LexState::InQtLex;
@@ -805,7 +805,7 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                         buffer[buf_fill] = c;
                         buf_fill += 1;
                     }
-                    LexState::InLex => {
+                    LexState::InLex | LexState::IgnoredBlankToEnd => {
                         state = LexState::RangeStart;
                         //let lexstr: String = buffer[0..buf_fill].iter().collect();
                         return (

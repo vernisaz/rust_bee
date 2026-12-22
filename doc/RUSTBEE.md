@@ -21,9 +21,9 @@ or
 or
     name=[elem,elem2,..]
     
-two last forms are used for creatioin arrays.
+the two last forms are used for a creation of arrays.
 
-Name and value can be anything, but if a name includes spaces or symbols like `=, ;, ,{,(` then the
+Name and value can be anything, but if a name includes spaces or symbols like `=, ;, ,{,(,[` then the
 name has to be quoted. If a name should include a quote, then use \ for escaping it.
 The same rule is applied for a value. If one of the following characters `:, ,;` is included in 
 a value  then the value has to be quoted, for example:
