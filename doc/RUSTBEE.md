@@ -14,12 +14,15 @@ targets can be dependent.
 
 A script variable can be defined in one of the forms:
 
-    name=value[:type]
+>    name=value[:type]
+
 or
-    name[size]=value
+
+>    name[size]=value
     
 or
-    name=[elem,elem2,..]
+
+>    name=[elem,elem2,..]
     
 the two last forms are used for a creation of arrays.
 
