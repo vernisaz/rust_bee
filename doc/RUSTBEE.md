@@ -4,7 +4,7 @@
 RustBee is a lightweight version of 7Bee build tool written in Rust. RB has several
 advantages over 7Bee as:
 1. more concise and clear syntax of scripts
-2. footprint is under 1Mb
+2. footprint is under 6Mb
 3. more friendly to non Java builds
 4. can work on systems where Java isn't supported
 
@@ -24,18 +24,18 @@ or
 
 >    name=[elem,elem2,..]
     
-the two last forms are used for a creation of arrays.
+the two last forms are used for a defining of arrays.
 
 Name and value can be anything, but if a name includes spaces or symbols like `=, ;, ,{,(,[` then the
 name has to be quoted. If a name should include a quote, then use \ for escaping it.
 The same rule is applied for a value. If one of the following characters `:, ,;` is included in 
 a value  then the value has to be quoted, for example:
 
-    json lib="org.glassfish:javax.json:1.1.4":rep-maven
+>    json lib="org.glassfish:javax.json:1.1.4":rep-maven
     
 The special characters can be escaped instead of quoting, like:
 
-    json lib=org.glassfish\:javax.json\:1.1.4:rep-maven
+>   json lib=org.glassfish\:javax.json\:1.1.4:rep-maven
     
 Note that trailing `blank` has to be escaped to get preserved in a name or a value
 
