@@ -2781,7 +2781,7 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
                                 };
                                 bl.vars.insert(current_name.to_string(), c_b);
                             }
-                            _ => log.error(&format!(
+                            _ => log.warning(&format!(
                                 "Unknown type '{}' ignored at  {}:{}:{}",
                                 var_type,
                                 bl.script_path(),
@@ -2837,7 +2837,7 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
                                                     }
                                                 }
                                             },
-                                            _ => log.error(&format!("The include location variable {} isn't the type file , an include is ignored at  {}:{}: ", value, scoped_block.0.borrow().script_path(), all_chars.line)),
+                                            _ => log.error(&format!("The include location variable {} isn't the type file , the include is ignored at  {}:{}: ", value, scoped_block.0.borrow().script_path(), all_chars.line)),
                                         }
                                     }
                                     None => {
@@ -3051,7 +3051,7 @@ pub fn process(log: &Log, file: &PathBuf, block: GenBlockTup) -> Result<(), Box<
                             .insert(name, clos.clone())
                         {
                             log.warning(&format!(
-                                "closure {} is already defined at {} replaced by {}:{}:{}",
+                                "the closure {} is already defined at {} replaced by {}:{}:{}",
                                 closure.borrow().name.as_ref().unwrap(),
                                 closure.borrow().script_line,
                                 scoped_block.borrow().script_path(),
