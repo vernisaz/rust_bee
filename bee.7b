@@ -11,7 +11,7 @@ doc_dir=..${~/~}docs
 comp opts=[--extern,simzip]
 use_http_get=true
 version=1.20.02
-build=227
+build=228
 
 include(env.7b);
 

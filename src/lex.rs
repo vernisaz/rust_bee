@@ -369,9 +369,15 @@ fn read_lex(log: &Log, reader: &mut Reader, mut state: LexState) -> (Lexem, LexS
                 LexState::StartValue => {
                     state = LexState::InQtValue;
                 }
-                LexState::Comment | LexState::BlankOrEnd | LexState::InValue => {
+                LexState::Comment | LexState::InValue => {
                     buffer[buf_fill] = c;
                     buf_fill += 1;
+                }
+                LexState::BlankOrEnd => {
+                    buffer[buf_fill] = c;
+                    buf_fill += 1;
+                    met_quote = !met_quote;
+                    state = LexState::InLex;
                 }
                 LexState::EscapeBreakValue => {
                     buffer[buf_fill] = '\\';
