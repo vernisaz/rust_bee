@@ -45,10 +45,7 @@ include!("ver.rs");
 
 static SYSTEM_PROPERTIES: RwLock<Option<HashMap<String, String>>> = RwLock::new(None);
 
-const SCRIPT_EXT: &str = ".7b";
-const SCRIPT_EXT2: &str = ".rb";
-
-static SCRIPT_EXT_PURE: &str = SCRIPT_EXT.split_at(1).1;
+const SCRIPT_EXT: [&str;2] = [".7b",".rb"];
 
 pub const CWD: &str = "~cwd~";
 pub const SCRIPT: &str = "~script~";
@@ -76,6 +73,11 @@ pub fn get_properties() -> impl IntoIterator<Item = (String, String)> {
         Ok(props) if props.is_some() => props.clone().unwrap(),
         _ => HashMap::new(),
     }
+}
+
+#[inline]
+fn pure_ext(ext: &str) -> &str {
+    &ext[1..]
 }
 
 fn parse_command<'a>(
@@ -177,7 +179,7 @@ fn parse_command<'a>(
 
 fn is_bee_scrpt(file_path: &str) -> bool {
     file_path.starts_with("bee")
-        && (file_path.ends_with(SCRIPT_EXT) || file_path.ends_with(SCRIPT_EXT2))
+        && (file_path.ends_with(SCRIPT_EXT[0]) || file_path.ends_with(SCRIPT_EXT[1]))
 }
 
 /// find script file from
@@ -211,11 +213,11 @@ fn find_script(dir: &Path, name: &Option<String>) -> Option<String> {
                 if path_buf.exists() {
                     return Some(path_buf.display().to_string());
                 } else {
-                    path_buf.set_extension(SCRIPT_EXT_PURE);
+                    path_buf.set_extension(pure_ext(SCRIPT_EXT[0]));
                     if path_buf.exists() {
                         return Some(path_buf.display().to_string());
                     }
-                    path_buf.set_extension(&SCRIPT_EXT2[1..]);
+                    path_buf.set_extension(&pure_ext(SCRIPT_EXT[1]));
                     if path_buf.exists() {
                         return Some(path_buf.display().to_string());
                     }
@@ -424,7 +426,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let mut path = PathBuf::from(&path);
     if !path.exists() {
-        path.set_extension(&SCRIPT_EXT[1..]);
+        path.set_extension(&pure_ext(SCRIPT_EXT[0]));
         if !path.is_file() {
             return Err(Box::new(
                 format! {"Script file {} not found", path.display().to_string().bold()}.default(),
