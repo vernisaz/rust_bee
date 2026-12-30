@@ -1,4 +1,5 @@
 use simcolor::Colorized;
+#[derive(Default)]
 pub struct Log {
     pub verbose: bool,
     pub debug: bool,

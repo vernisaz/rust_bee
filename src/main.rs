@@ -11,7 +11,7 @@ use std::{
     fs::{self, File},
     io::{self, BufRead, Write},
     ops::ControlFlow,
-    path::{Path, PathBuf},
+    path::{MAIN_SEPARATOR_STR, Path, PathBuf},
     rc::Rc,
     sync::RwLock,
     time::SystemTime,
@@ -55,9 +55,12 @@ pub fn set_property(name: &String, value: &String) {
     if SYSTEM_PROPERTIES.read().unwrap().is_none() {
         *SYSTEM_PROPERTIES.write().unwrap() = Some(HashMap::new());
     }
-    let mut props = SYSTEM_PROPERTIES.write().unwrap();
-    let map = props.as_mut().unwrap();
-    map.insert(name.to_string(), value.to_string());
+    SYSTEM_PROPERTIES
+        .write()
+        .unwrap()
+        .as_mut()
+        .unwrap()
+        .insert(name.to_string(), value.to_string());
 }
 
 pub fn get_property(name: &String) -> Option<String> {
@@ -238,11 +241,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             eprintln!("Abnormal RustBee termination")
         }
     }));
-    let mut log = Log {
-        debug: false,
-        verbose: false,
-        quiet: false,
-    };
+    let mut log = Log::default();
     *SYSTEM_PROPERTIES.write().unwrap() = Some(HashMap::new());
     let mut path: Option<String> = None;
     let args: Vec<String> = env::args().collect();
@@ -258,15 +257,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     let _ = lex_tree.add_var(String::from("~args~"), lex::VarVal::from_vec(run_args));
     let _ = lex_tree.add_var(
         String::from("~os~"),
-        lex::VarVal::from_string(std::env::consts::OS),
+        lex::VarVal::from_string(env::consts::OS),
     );
     let _ = lex_tree.add_var(
         String::from("~separator~"),
-        lex::VarVal::from_string(std::path::MAIN_SEPARATOR_STR),
+        lex::VarVal::from_string(MAIN_SEPARATOR_STR),
     );
     let _ = lex_tree.add_var(
         String::from("~/~"),
-        lex::VarVal::from_string(std::path::MAIN_SEPARATOR_STR),
+        lex::VarVal::from_string(MAIN_SEPARATOR_STR),
     );
     let _ = lex_tree.add_var(
         String::from("~path_separator~"),
