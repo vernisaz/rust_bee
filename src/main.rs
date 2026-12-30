@@ -357,20 +357,13 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
             }
             CmdOption::ForceRebuild => {
-                let fb = lex::VarVal {
-                    val_type: lex::VarType::Bool,
-                    value: String::from("true"),
-                    values: Vec::new(),
-                };
-                let _ = &lex_tree.add_var(String::from("~force-build-target~"), fb);
+                let _ = &lex_tree.add_var(
+                    String::from("~force-build-target~"),
+                    lex::VarVal::from_bool(true),
+                );
             }
             CmdOption::DryRun => {
-                let dr = lex::VarVal {
-                    val_type: lex::VarType::Bool,
-                    value: String::from("true"),
-                    values: Vec::new(),
-                };
-                let _ = &lex_tree.add_var(String::from("~dry-run~"), dr);
+                let _ = &lex_tree.add_var(String::from("~dry-run~"), lex::VarVal::from_bool(true));
             }
             CmdOption::SpecifiedTargetBuild => {
                 let _ = &lex_tree.add_var(
@@ -401,7 +394,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     if path.is_none() {
-        let mut paths = fs::read_dir("./").unwrap();
+        let mut paths = fs::read_dir(".").unwrap();
         //let re = Regex::new(r"bee.*\.rb|.7b").unwrap(); if re.is_match(file_path)
         let _ = paths.try_for_each(|each| {
             if let Ok(p) = each {
