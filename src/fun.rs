@@ -1917,7 +1917,8 @@ impl GenBlockTup {
             "panic" => {
                 panic!(
                     "{} at {}:{}: ",
-                    self.parameter(log, 0, fun_block, res_prev).unwrap_or_default(),
+                    self.parameter(log, 0, fun_block, res_prev)
+                        .unwrap_or_default(),
                     fun_block.script_path(),
                     fun_block.script_line
                 )

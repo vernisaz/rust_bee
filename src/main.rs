@@ -45,7 +45,7 @@ include!("ver.rs");
 
 static SYSTEM_PROPERTIES: RwLock<Option<HashMap<String, String>>> = RwLock::new(None);
 
-const SCRIPT_EXT: [&str;2] = [".7b",".rb"];
+const SCRIPT_EXT: [&str; 2] = [".7b", ".rb"];
 
 pub const CWD: &str = "~cwd~";
 pub const SCRIPT: &str = "~script~";
@@ -213,13 +213,11 @@ fn find_script(dir: &Path, name: &Option<String>) -> Option<String> {
                 if path_buf.exists() {
                     return Some(path_buf.display().to_string());
                 } else {
-                    path_buf.set_extension(pure_ext(SCRIPT_EXT[0]));
-                    if path_buf.exists() {
-                        return Some(path_buf.display().to_string());
-                    }
-                    path_buf.set_extension(&pure_ext(SCRIPT_EXT[1]));
-                    if path_buf.exists() {
-                        return Some(path_buf.display().to_string());
+                    for ext in SCRIPT_EXT {
+                        path_buf.set_extension(pure_ext(ext));
+                        if path_buf.exists() {
+                            return Some(path_buf.display().to_string());
+                        }
                     }
                 }
             }
@@ -426,11 +424,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let mut path = PathBuf::from(&path);
     if !path.exists() {
-        path.set_extension(&pure_ext(SCRIPT_EXT[0]));
-        if !path.is_file() {
-            return Err(Box::new(
-                format! {"Script file {} not found", path.display().to_string().bold()}.default(),
-            ));
+        for ext in SCRIPT_EXT {
+            path.set_extension(pure_ext(ext));
+            if !path.is_file() {
+                return Err(Box::new(
+                    format! {"Script file {} not found", path.display().to_string().bold()}
+                        .default(),
+                ));
+            }
         }
     } else if !path.is_file() {
         return Err(Box::new(
