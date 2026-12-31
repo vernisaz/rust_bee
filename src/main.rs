@@ -305,7 +305,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 simcolor::VERSION[5..].blue().bright(),
                 simzip::VERSION.underline(),
                 time::VERSION.dimmed(),
-                 HTTP,
+                HTTP,
                 build.reversed(),
                 date.italic()
             ))
@@ -423,14 +423,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     if !path.exists() {
         for ext in SCRIPT_EXT {
             path.set_extension(pure_ext(ext));
-            if !path.is_file() {
-                return Err(Box::new(
-                    format! {"Script file {} not found", path.display().to_string().bold()}
-                        .default(),
-                ));
-            } else {
-                break
+            if path.is_file() {
+                break;
             }
+        }
+        if !path.exists() {
+            return Err(Box::new(
+                format! {"Script file {} not found", path.display().to_string().bold()}.default(),
+            ));
         }
     } else if !path.is_file() {
         return Err(Box::new(
