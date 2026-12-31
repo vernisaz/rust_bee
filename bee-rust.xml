@@ -47,7 +47,7 @@
          <parameter value="src/ver.rs" type="file"/>
          <parameter>// auto generated
 pub fn version() -> (&amp;'static str, u32, &amp;'static str) {
-      (&amp;&quot;1.16.0x-bootstrap&quot;, 1, &amp;&quot;</parameter>
+      (&amp;&quot;1.20.0x-bootstrap&quot;, 1, &amp;&quot;</parameter>
          <parameter>
              <function name="now"/>
          </parameter>
