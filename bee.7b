@@ -11,7 +11,7 @@ doc_dir=..${~/~}docs
 comp opts=[--extern,simzip]
 use_http_get=true
 version=1.20.02
-build=228
+build=229
 
 include(env.7b);
 
@@ -24,7 +24,7 @@ if {
 }
 
 if {
-	or(use_http_get);then {
+	eq(use_http_get,true);then {
 		array(comp opts, --cfg, feature="http_get", --extern, http_req)
 		assign(comp opts, ~~)
 	}

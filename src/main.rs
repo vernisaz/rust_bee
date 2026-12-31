@@ -50,6 +50,10 @@ const SCRIPT_EXT: [&str; 2] = [".7b", ".rb"];
 pub const CWD: &str = "~cwd~";
 pub const SCRIPT: &str = "~script~";
 pub const CURRENT_SCRIPT: &str = "~script_path~";
+#[cfg(feature = "http_get")]
+const HTTP: &str = "/HT";
+#[cfg(not(feature = "http_get"))]
+const HTTP: &str = "";
 
 pub fn set_property(name: &String, value: &String) {
     if SYSTEM_PROPERTIES.read().unwrap().is_none() {
@@ -294,13 +298,14 @@ fn main() -> Result<(), Box<dyn Error>> {
         if options.contains(&CmdOption::Version) {
             let (ver, build, date) = version();
             log.message(&format!(
-                "RB Version: {}/SC:{}{}{}/SZ:{}/ST:{}, build: {} on {}",
+                "RB Version: {}/SC:{}{}{}/SZ:{}/ST:{}{}, build: {} on {}",
                 ver.bold(),
                 simcolor::VERSION[..3].red(),
                 simcolor::VERSION[3..5].green(),
                 simcolor::VERSION[5..].blue().bright(),
                 simzip::VERSION.underline(),
                 time::VERSION.dimmed(),
+                 HTTP,
                 build.reversed(),
                 date.italic()
             ))
@@ -423,6 +428,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                     format! {"Script file {} not found", path.display().to_string().bold()}
                         .default(),
                 ));
+            } else {
+                break
             }
         }
     } else if !path.is_file() {
